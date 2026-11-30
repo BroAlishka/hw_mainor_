@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+  <meta name="description" content="ShieldCheck — учебная панель сравнения защитных правил на синтетических событиях.">
+  <title>ShieldCheck · Сравнение защитных правил</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <script type="module" src="src/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К основному содержимому</a>
+  <aside class="sidebar" aria-label="Навигация ShieldCheck">
+    <a class="brand" href="#main">
+      <span class="brand-icon" aria-hidden="true">✓</span>
+      <span>ShieldCheck<small>Стенд проверки правил</small></span>
+    </a>
+    <nav>
+      <a class="active" href="#comparison"><span aria-hidden="true">▤</span>Сравнение</a>
+      <a href="#events"><span aria-hidden="true">≡</span>Журнал событий</a>
+      <a href="#method"><span aria-hidden="true">◇</span>Методика</a>
+    </nav>
+    <div class="sidebar-foot"><i aria-hidden="true"></i> Синтетические данные <small>Учебный проект · KIB-59</small></div>
+  </aside>
+  <main id="main">
+    <header class="topbar">
+      <span>Защитные правила / Сравнение</span>
+      <span class="offline"><i aria-hidden="true"></i> Локальное моделирование</span>
+    </header>
+    <div class="content">
+      <section class="hero" id="comparison" aria-labelledby="title">
+        <div class="hero-content">
+          <p class="eyebrow"><span aria-hidden="true"></span> ПРОВЕРКА ПЕРЕД ВНЕДРЕНИЕМ</p>
+          <h1 id="title">Сравнение защитных<br class="hero-break"> правил</h1>
+          <p class="hero-description">Загрузите синтетические HTTP-запросы к регистрации SaaS. Сравните два набора правил по ложным блокировкам и выявленным подозрительным запросам.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+          <span class="orbit-dot"></span><span class="orbit-dot second"></span>
+          <div class="graphic-badge a">A</div><div class="graphic-badge b">B</div>
+          <div class="graphic-shield"><span>✓</span></div>
+        </div>
+      </section>
+
+      <section class="run-panel" aria-label="Параметры сравнения">
+        <div class="scenario">
+          <label for="scenario">Тестовый сценарий</label>
+          <select id="scenario"></select>
+        </div>
+        <p id="scenario-description"></p>
+        <button class="primary" id="run" type="button"><span aria-hidden="true">▶</span> Сравнить правила</button>
+      </section>
+
+      <div class="input-grid">
+        <section class="input-card" aria-labelledby="data-heading">
+          <h2 id="data-heading">Синтетический CSV</h2>
+          <p>Размеченные HTTP-запросы к регистрации. До 2 000 строк.</p>
+          <div class="file-actions">
+            <label class="file-button" for="dataset-file">Загрузить CSV
+              <input type="file" id="dataset-file" accept=".csv,text/csv" aria-describedby="file-result">
+            </label>
+            <a class="download-link" id="download-scenario" download>Скачать образец</a>
+          </div>
+          <p id="file-result" role="status">Готовый сценарий можно выбрать выше.</p>
+        </section>
+        <section class="input-card" aria-labelledby="settings-heading">
+          <div class="settings-heading">
+            <h2 id="settings-heading">Настройка правил</h2>
+            <button id="reset-rules" class="text-button" type="button">Сбросить</button>
+          </div>
+          <p>Событие блокируется, если сработало хотя бы одно выбранное условие.</p>
+          <div id="rule-settings" class="rule-settings"></div>
+        </section>
+      </div>
+
+      <noscript>Для сравнения включите JavaScript в браузере.</noscript>
+      <p class="sr-only" id="status" role="status"></p>
+      <section aria-labelledby="results-title">
+        <div class="section-heading"><h2 id="results-title">Результат сравнения</h2><span class="sample-count" id="sample-count"></span></div>
+        <p class="target-state" id="target-state"></p>
+        <div class="metrics" id="metrics"></div>
+        <div class="comparison-card">
+          <div>
+            <h3>Что произошло с событиями</h3>
+            <p>Показатели рассчитаны на одном и том же тестовом наборе.</p>
+          </div>
+          <div class="result-grid" id="result-grid"></div>
+        </div>
+      </section>
+
+      <section class="events" id="events" aria-labelledby="events-title">
+        <div class="section-heading"><h2 id="events-title">Журнал событий</h2><span class="sample-count" id="event-count" aria-live="polite"></span></div>
+        <div class="table-card">
+          <div class="filters">
+            <label for="type-filter">Тип события
+              <select id="type-filter"><option value="all">Все типы</option><option value="registration">Регистрации</option><option value="web">Веб-запросы</option></select>
+            </label>
+            <label for="outcome-filter">Решения
+              <select id="outcome-filter"><option value="all">Все решения</option><option value="different">Разные решения</option><option value="improved">B исправил ложную блокировку</option><option value="b-error">Ошибки набора B</option></select>
+            </label>
+          </div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Результаты по событиям">
+            <table>
+              <thead><tr><th scope="col">Событие</th><th scope="col">Тип</th><th scope="col">Эталон</th><th scope="col">Набор A</th><th scope="col">Набор B</th></tr></thead>
+              <tbody id="event-rows"></tbody>
+            </table>
+          </div>
+          <div class="table-footer"><span id="page-summary"></span><div><button id="prev" type="button" aria-label="Предыдущая страница">←</button><button id="next" type="button" aria-label="Следующая страница">→</button></div></div>
+        </div>
+      </section>
+
+      <section class="method" id="method" aria-labelledby="method-title">
+        <div class="section-heading"><h2 id="method-title">Методика</h2></div>
+        <div class="method-grid">
+          <article><span class="rule-mark policy-a">A</span><h3>Набор A по умолчанию</h3><p>Реагирует на высокий объём или большое число ошибок по отдельности.</p></article>
+          <article><span class="rule-mark policy-b">B</span><h3>Набор B по умолчанию</h3><p>Учитывает повторяемость и отдельно проверяет ошибки регистрации.</p></article>
+          <article><span class="rule-mark formula">%</span><h3>Оценка качества</h3><p>Доля ложных блокировок считается среди обычных событий. Доля выявленных считается среди подозрительных. Эталон используется только для проверки решений.</p></article>
+        </div>
+        <p class="method-note">Контрольный набор — «Обычный пик пользователей». Выводы относятся к выбранным данным. Приложение считает решения локально на синтетических признаках.</p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="event-dialog" aria-labelledby="detail-title">
+    <div class="detail-head">
+      <div><p id="detail-id" class="eyebrow"></p><h2 id="detail-title"></h2></div>
+      <button id="close-dialog" type="button" aria-label="Закрыть разбор">×</button>
+    </div>
+    <div id="detail-content"></div>
+  </dialog>
+</body>
+</html>

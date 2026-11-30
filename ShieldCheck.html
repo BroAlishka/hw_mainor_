@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2Q8VxF/r6k8k/cF3b49aQnbUonjtI23musEhQIhf1Ak='; style-src 'sha256-7UVsm1pukafn1zEZAtaZbJOqV4mY+28H8Qr1Zsq7o8w='; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+  <meta name="description" content="ShieldCheck — учебная панель сравнения защитных правил на синтетических событиях.">
+  <title>ShieldCheck · Сравнение защитных правил</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg:#121511;
+  --panel:#1b201a;
+  --panel-deep:#171b16;
+  --stroked:#343d31;
+  --text:#f4f6ef;
+  --muted:#b1bbab;
+  --dim:#9ca797;
+  --lime:#d3f98b;
+  --rose:#ffbaa9;
+  --amber:#f6d48f;
+  --sidebar:232px;
+  font-family:"Aptos","Segoe UI",system-ui,sans-serif;
+  font-synthesis:none;
+  background:var(--bg);
+  color:var(--text);
+}
+*,*::before,*::after {box-sizing:border-box}
+body {margin:0;min-width:320px}
+a {color:inherit;text-decoration:none}
+button,select {font:inherit}
+button {cursor:pointer}
+button:disabled {cursor:default;opacity:.42}
+:focus-visible {outline:2px solid var(--lime);outline-offset:4px}
+h1,h2,h3,h4,p {margin:0}
+[hidden] {display:none!important}
+.sr-only,.skip-link:not(:focus) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip-link {position:fixed;z-index:3;top:12px;left:12px;background:var(--lime);color:#171b12;padding:10px 14px;border-radius:7px}
+.sidebar {position:fixed;inset:0 auto 0 0;width:var(--sidebar);display:flex;flex-direction:column;padding:28px 19px 24px;background:#151913;border-right:1px solid #30372d;z-index:2}
+.brand {display:flex;align-items:center;gap:11px;font-size:21px;font-weight:740;letter-spacing:-.06em;padding:0 7px}
+.brand-icon {display:grid;place-items:center;width:36px;height:40px;background:var(--lime);color:#1b2811;border-radius:12px 12px 15px 15px;flex:none;font-size:23px;letter-spacing:0}
+.brand small,.sidebar-foot small {display:block;color:var(--dim);font-size:11px;letter-spacing:0;font-weight:540;margin-top:4px}
+.sidebar nav {margin-top:46px;display:grid;gap:7px}
+.sidebar nav a {display:flex;gap:11px;align-items:center;padding:11px 12px;border-radius:8px;color:var(--muted);font-size:14px;font-weight:650;white-space:nowrap;border:1px solid transparent}
+.sidebar nav a span {display:inline-block;width:18px;color:#a5b39c;text-align:center;font-weight:600;font-size:19px;line-height:1}
+.sidebar nav a:hover {background:#20281e;color:var(--text)}
+.sidebar nav .active {background:#283220;border-color:#3a492c;color:var(--lime)}
+.sidebar nav .active span {color:var(--lime)}
+.sidebar-foot {margin-top:auto;padding:14px 9px 1px;border-top:1px solid #333c30;color:var(--muted);font-size:12px;font-weight:650}
+.sidebar-foot i,.offline i {display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:5px}
+main {margin-left:var(--sidebar)}
+.topbar {min-height:65px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 35px;border-bottom:1px solid #292f26;color:var(--dim);font-size:13px;letter-spacing:.01em}
+.offline {display:flex;align-items:center;gap:3px;color:#c5d0be;white-space:nowrap}
+.offline i {width:6px;height:6px}
+.content {width:min(100%,1320px);margin:auto;padding:30px 35px 52px}
+.hero,.events,.method {scroll-margin-top:22px}
+.hero {min-height:237px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:28px 35px 30px;background:radial-gradient(ellipse at 95% 46%,#34402a 0%,#262f21 30%,#20261d 65%,#20251e 100%);border:1px solid #3d4835;border-radius:15px}
+.hero-content {max-width:650px;z-index:1}
+.eyebrow {display:flex;align-items:center;gap:8px;color:var(--lime);font-size:11px;font-weight:750;letter-spacing:.095em}
+.eyebrow span {width:15px;height:1px;background:var(--lime)}
+.hero h1 {font-size:clamp(35px,4.2vw,57px);font-weight:740;letter-spacing:-.06em;line-height:1.06;margin:12px 0 14px}
+.hero-description {color:#c2ccb9;font-size:15px;line-height:1.63;max-width:500px}
+.hero-art {position:relative;width:270px;height:196px;flex:none;margin-right:24px;pointer-events:none}
+.orbit {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #5e734767;border-radius:50%;width:218px;height:164px}
+.orbit-two {width:176px;height:130px;border-color:#73905279}
+.orbit-three {width:137px;height:99px;border-style:dashed}
+.orbit-dot {position:absolute;right:42px;top:40px;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 13px #b5ef72}
+.orbit-dot.second {right:auto;top:auto;bottom:29px;left:61px;background:#81996c}
+.graphic-shield {position:absolute;top:46px;left:89px;width:92px;height:104px;background:linear-gradient(145deg,#d9ffa1,#7caa51);clip-path:polygon(50% 0,96% 17%,92% 62%,77% 85%,50% 100%,23% 85%,8% 62%,4% 17%);display:grid;place-items:center}
+.graphic-shield::before {content:"";position:absolute;inset:5px;background:linear-gradient(135deg,#465c35,#293923);clip-path:inherit}
+.graphic-shield span {position:relative;color:#e4ffb7;font-size:44px;font-weight:720;margin-top:-5px}
+.graphic-badge {position:absolute;display:grid;place-items:center;width:37px;height:37px;border-radius:9px;background:#242e21;color:#d4e3c9;border:1px solid #687855;font-size:15px;font-weight:800}
+.graphic-badge.a {left:39px;top:55px;transform:rotate(-10deg)}
+.graphic-badge.b {right:38px;bottom:45px;transform:rotate(10deg);color:var(--lime)}
+.run-panel {display:grid;grid-template-columns:minmax(190px,230px) 1fr auto;gap:17px;align-items:end;padding:14px 17px;margin:18px 0 32px;background:var(--panel);border:1px solid var(--stroked);border-radius:12px}
+.run-panel label,.filters label {display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:670}
+.scenario {display:grid;gap:6px}
+select {width:100%;min-height:40px;padding:6px 31px 6px 11px;border:1px solid #495545;border-radius:8px;color:var(--text);background:#171c16;font-size:14px;font-weight:600}
+.run-panel p {align-self:center;color:var(--dim);font-size:13px;line-height:1.45;padding-top:12px}
+.primary {min-height:42px;display:inline-flex;gap:10px;align-items:center;justify-content:center;padding:8px 16px;border:1px solid transparent;border-radius:8px;background:var(--lime);color:#202918;font-weight:760;font-size:14px;white-space:nowrap}
+.primary:hover {background:#e3ffaf}
+.primary span {font-size:12px}
+.section-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+h2 {font-size:25px;letter-spacing:-.04em;line-height:1.16}
+h3 {font-size:15px;line-height:1.35;font-weight:700}
+.sample-count {color:var(--dim);font-size:12px;text-align:right}
+.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:14px}
+.metric-card,.comparison-card,.table-card,.method-grid article {background:var(--panel);border:1px solid var(--stroked);border-radius:11px}
+.metric-card {padding:15px 16px}
+.metric-header {display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-height:30px}
+.metric-header h3 {color:#e2e8db}
+.delta {display:inline-flex;align-items:center;border-radius:5px;padding:4px 6px;background:#30392c;color:#c8d2c0;font-size:10px;font-weight:760;white-space:nowrap}
+.delta.good {background:#334329;color:#d9f8ad}
+.delta.caution {background:#463923;color:var(--amber)}
+.metric-values {display:flex;align-items:baseline;gap:10px;margin:8px 0 6px}
+.metric-number {display:flex;align-items:center;gap:5px;min-width:0}
+.metric-number strong {white-space:nowrap;font-size:clamp(20px,2.5vw,33px);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.value-policy {display:grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:11px;font-weight:800;flex:none}
+.policy-a {background:#394439;color:#e0e8dc}
+.policy-b {background:#d3f98b;color:#263719}
+.value-arrow {color:#9ca997;font-size:18px}
+.metric-card p,.comparison-card p {color:var(--dim);font-size:12px;line-height:1.5}
+.comparison-card {padding:16px;display:grid;gap:14px}
+.comparison-card p {margin-top:3px}
+.result-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.result-policy {padding:12px 13px 10px;border:1px solid #353f31;background:#171c16;border-radius:8px}
+.result-heading {display:flex;align-items:center;gap:8px;margin:0 0 11px;color:#e4eadf;font-size:13px}
+.rule-mark {display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;font-size:12px;font-weight:800;flex:none}
+.count-row {display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;margin:0 0 8px;color:var(--muted);font-size:12px}
+.count-row strong {color:var(--text);font-variant-numeric:tabular-nums}
+.meter {grid-column:1/-1;width:100%;height:5px;appearance:none;background:#30392f;border:0;border-radius:5px}
+.meter::-webkit-meter-bar {border:0;background:#30392f;height:5px}
+.meter::-webkit-meter-optimum-value,.meter::-webkit-meter-suboptimum-value,.meter::-webkit-meter-even-less-good-value {background:#85977e;border-radius:5px}
+.meter.fp::-webkit-meter-optimum-value,.meter.fn::-webkit-meter-optimum-value {background:#ecae94}
+.meter.tp::-webkit-meter-optimum-value {background:#bbe885}
+.meter::-moz-meter-bar {background:#85977e}
+.meter.fp::-moz-meter-bar,.meter.fn::-moz-meter-bar {background:#ecae94}
+.meter.tp::-moz-meter-bar {background:#bbe885}
+.events,.method {margin-top:31px}
+.filters {display:flex;gap:11px;padding:14px}
+.filters label {min-width:0}
+.filters label:nth-child(1) {width:182px}
+.filters label:nth-child(2) {width:260px}
+.table-scroll {overflow-x:auto}
+table {width:100%;min-width:660px;border-collapse:collapse;font-size:13px}
+th,td {text-align:left;padding:10px 13px;border-top:1px solid #303a2f;white-space:nowrap}
+th {color:var(--muted);background:var(--panel-deep);font-size:12px;font-weight:680}
+td:nth-child(1),th:nth-child(1) {padding-left:17px}
+td:last-child,th:last-child {padding-right:17px}
+tr:hover td {background:#222a20}
+.event-button {border:0;background:transparent;color:#f2f6ec;padding:1px 0;text-align:left;font-size:13px;font-weight:690}
+.event-button:hover {color:var(--lime);text-decoration:underline}
+.event-button span {display:block;color:var(--dim);font-size:10px;margin-top:3px;font-weight:560}
+.badge {display:inline-block;font-size:11px;border-radius:5px;padding:4px 7px;font-weight:720;white-space:nowrap}
+.badge.neutral {background:#2d362b;color:#d4ddd0}
+.badge.pass {background:#2e3d25;color:#d1f0a8}
+.badge.block {background:#49342d;color:#ffd0be}
+.table-footer {display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-top:1px solid #343d32;color:var(--muted);font-size:12px}
+.table-footer div {display:flex;gap:6px}
+.table-footer button,#close-dialog {border:1px solid #4b5944;color:var(--text);background:#222b20;border-radius:7px;min-width:35px;min-height:34px}
+.table-footer button:hover:not(:disabled),#close-dialog:hover {background:#34442b}
+.empty-table {padding:25px 17px;color:var(--muted)}
+.method-grid {display:grid;gap:13px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.method-grid article {padding:16px}
+.method-grid h3 {margin:8px 0 5px}
+.method-grid p,.method-note {color:var(--muted);font-size:13px;line-height:1.58}
+.method-note {margin-top:11px}
+.formula {background:#3e473a;color:#e5eddf}
+dialog {width:min(560px,calc(100% - 26px));max-height:calc(100% - 34px);overflow:auto;border:1px solid #52624c;border-radius:13px;padding:21px;color:var(--text);background:#20271e;box-shadow:0 15px 55px #070906c9}
+dialog::backdrop {background:#060905be}
+.detail-head {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}
+.detail-head h2 {margin-top:6px;font-size:22px}
+#close-dialog {flex:none;font-size:24px;line-height:1}
+.truth {color:var(--muted);font-size:13px}
+.signals,.detail-decisions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0}
+.signals div,.detail-decisions article {padding:10px;border:1px solid #3e4938;background:#192017;border-radius:7px}
+.signals dt {font-size:11px;color:var(--muted)}
+.signals dd {margin:4px 0 0;font-size:13px;font-weight:650}
+.detail-decisions {grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+.detail-decisions h3 {display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.detail-decisions strong {font-size:13px}
+.detail-decisions p {margin-top:4px;color:var(--muted);font-size:12px;line-height:1.4}
+@media (max-width:1180px) {
+  :root {--sidebar:195px}
+  .content,.topbar {padding-left:24px;padding-right:24px}
+  .metric-header {flex-wrap:wrap}
+  .hero-art {margin-right:0;width:240px;transform:scale(.87)}
+  .graphic-shield {left:74px}
+}
+@media (max-width:850px) {
+  :root {--sidebar:148px}
+  .sidebar {padding:20px 10px}
+  .brand {font-size:17px;padding:0 2px;gap:7px}
+  .brand-icon {width:26px;height:31px;border-radius:8px 8px 10px 10px;font-size:17px}
+  .brand small {font-size:9px}
+  .sidebar nav a {font-size:12px;gap:5px;padding:10px 6px}
+  .hero-art {width:165px;margin-right:-26px;transform:scale(.72)}
+  .graphic-shield {left:37px}
+  .graphic-badge.a {left:-12px}
+  .graphic-badge.b {right:-10px}
+  .hero {padding:22px}
+  .metrics,.method-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .run-panel {grid-template-columns:1fr auto;align-items:end}
+  .run-panel p {grid-row:2;grid-column:1/-1;padding:0}
+}
+@media (max-width:650px) {
+  .sidebar {position:static;width:auto;flex-direction:row;gap:9px;align-items:center;justify-content:space-between;padding:12px 14px;border:0;border-bottom:1px solid #30382d}
+  .sidebar nav {display:flex;margin:0;gap:3px}
+  .sidebar nav a {padding:6px}
+  .sidebar nav a span,.sidebar-foot,.brand small,.topbar,.hero-art,.hero-break {display:none}
+  main {margin:0}
+  .content {padding:14px 13px 32px}
+  .hero {min-height:0;padding:18px}
+  .hero h1 {font-size:36px}
+  .hero-description {font-size:13px}
+  .run-panel {margin:12px 0 23px;padding:11px;gap:9px}
+  .section-heading {margin-bottom:9px}
+  .metrics {gap:8px}
+  .metric-card {padding:10px}
+  .metric-header h3 {font-size:12px}
+  .metric-values {gap:5px}
+  .metric-number {gap:4px}
+  .metric-number strong {font-size:21px}
+  .result-grid {gap:8px}
+  .comparison-card {padding:10px}
+  .result-policy {padding:8px}
+  .count-row {font-size:11px}
+  .events,.method {margin-top:23px}
+}
+@media (max-width:390px) {
+  .sidebar nav a {font-size:11px;padding:5px}
+  .run-panel {grid-template-columns:1fr}
+  .run-panel p {grid-row:auto;grid-column:auto}
+  .primary {justify-self:start}
+}
+@media (max-width:470px) {
+  .metrics {grid-template-columns:1fr}
+  .metric-header {min-height:0}
+  .metric-values {margin-top:7px}
+  .metric-number strong {font-size:26px}
+  .method-grid {grid-template-columns:1fr}
+}
+
+.run-panel {margin-bottom:12px}
+.input-grid {display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1.22fr);gap:12px;margin-bottom:27px}
+.input-card {padding:15px 16px;background:var(--panel);border:1px solid var(--stroked);border-radius:11px;min-width:0}
+.input-card h2 {font-size:16px;letter-spacing:-.02em}
+.input-card p {margin-top:6px;color:var(--dim);font-size:12px;line-height:1.45}
+.file-actions {display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}
+.file-button {position:relative;display:inline-flex;align-items:center;min-height:35px;padding:6px 11px;border:1px solid #4d5b44;border-radius:7px;background:#273023;color:var(--text);font-size:13px;font-weight:680;cursor:pointer}
+.file-button:hover {background:#34432d}
+.file-button:focus-within {outline:2px solid var(--lime);outline-offset:3px}
+.file-button input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.download-link,.text-button {font-size:12px;color:var(--lime);font-weight:650}
+.download-link:hover,.text-button:hover {text-decoration:underline}
+.text-button {border:0;background:transparent;padding:2px 3px}
+.input-card .file-error {color:var(--rose)}
+.settings-heading {display:flex;gap:9px;align-items:center;justify-content:space-between}
+.rule-settings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+.rule-settings fieldset {margin:0;min-width:0;padding:5px 7px 8px;border:1px solid #3a4635;border-radius:6px}
+.rule-settings legend {padding:0 4px;color:var(--lime);font-size:11px;font-weight:750}
+.rule-settings label {display:flex;align-items:flex-start;gap:5px;padding:3px 0;color:var(--text);font-size:11px;line-height:1.34}
+.rule-settings input {margin:1px 0 0;accent-color:var(--lime);flex:none}
+.target-state {margin-bottom:10px;padding:8px 11px;border-radius:6px;color:var(--muted);font-size:12px;background:#252d23}
+.target-state.good {color:#def6b8;background:#303c28}
+.target-state.caution {color:var(--amber);background:#392f22}
+.http-operation {display:block;margin-top:3px;color:var(--dim);font-family:ui-monospace,monospace;font-size:10px}
+.signals {grid-template-columns:repeat(2,minmax(0,1fr))}
+.signals dd {overflow-wrap:anywhere}
+@media (max-width:850px) {.input-grid {grid-template-columns:1fr}}
+</style>
+  <script type="module">
+const detectors = {
+  volume: ({ volume }) => volume === 'high',
+  failures: ({ failures }) => failures === 'high',
+  repeatedVolume: ({ volume, repeat }) => volume === 'high' && repeat,
+  repeatedFailures: ({ failures, repeat }) => failures === 'high' && repeat,
+  repeatedRegistration: ({ type, failures, repeat }) =>
+    type === 'registration' && failures === 'medium' && repeat,
+};
+
+const RULE_LABELS = Object.freeze({
+  volume: 'Высокий объём событий',
+  failures: 'Много неуспешных операций',
+  repeatedVolume: 'Высокий объём и повторяемость',
+  repeatedFailures: 'Много ошибок и повторяемость',
+  repeatedRegistration: 'Повторяющиеся ошибки регистрации',
+});
+
+const DEFAULT_RULES = Object.freeze({
+  A: Object.freeze(['volume', 'failures']),
+  B: Object.freeze(['repeatedVolume', 'repeatedFailures', 'repeatedRegistration']),
+});
+
+function evaluate(event, policy, rules = DEFAULT_RULES) {
+  if (!Object.hasOwn(DEFAULT_RULES, policy)) throw new RangeError('Неизвестный набор правил');
+  const reasons = [];
+  for (const rule of rules[policy]) {
+    if (!Object.hasOwn(detectors, rule)) throw new RangeError('Неизвестное условие');
+    if (detectors[rule](event)) reasons.push(RULE_LABELS[rule]);
+  }
+  return { blocked: reasons.length > 0, reasons };
+}
+
+function ratio(numerator, denominator) {
+  return denominator === 0 ? null : numerator / denominator;
+}
+
+function summarize(rows, policy) {
+  const result = { tp: 0, fp: 0, tn: 0, fn: 0 };
+  for (const row of rows) {
+    const blocked = row.decisions[policy].blocked;
+    const key = row.suspicious ? (blocked ? 'tp' : 'fn') : (blocked ? 'fp' : 'tn');
+    result[key] += 1;
+  }
+  return {
+    ...result,
+    falsePositiveRate: ratio(result.fp, result.fp + result.tn),
+    recall: ratio(result.tp, result.tp + result.fn),
+    precision: ratio(result.tp, result.tp + result.fp),
+  };
+}
+
+function compare(events, rules = DEFAULT_RULES) {
+  const rows = events.map(event => {
+    const { id, type, title, method, path, volume, failures, repeat, suspicious } = event;
+    const signals = { type, volume, failures, repeat };
+    return {
+      id, type, title, method, path, volume, failures, repeat, suspicious,
+      decisions: { A: evaluate(signals, 'A', rules), B: evaluate(signals, 'B', rules) },
+    };
+  });
+  return { rows, A: summarize(rows, 'A'), B: summarize(rows, 'B') };
+}
+
+function meetsTarget({ A, B }) {
+  if ([A.falsePositiveRate, B.falsePositiveRate, A.recall, B.recall].includes(null)) return null;
+  return B.falsePositiveRate < A.falsePositiveRate && B.recall >= A.recall;
+}
+
+const templates = [
+  { title: 'Обычные регистрации', type: 'registration', volume: 'low', failures: 'low', repeat: false, suspicious: false },
+  { title: 'Обычные веб-запросы', type: 'web', volume: 'medium', failures: 'low', repeat: false, suspicious: false },
+  { title: 'Приглашение участников', type: 'registration', volume: 'high', failures: 'low', repeat: false, suspicious: false },
+  { title: 'Пик посещаемости', type: 'web', volume: 'high', failures: 'low', repeat: false, suspicious: false },
+  { title: 'Сбой формы регистрации', type: 'registration', volume: 'low', failures: 'high', repeat: false, suspicious: false },
+  { title: 'Повтор штатной проверки', type: 'web', volume: 'high', failures: 'low', repeat: true, suspicious: false },
+  { title: 'Ошибки при входе в форму', type: 'registration', volume: 'medium', failures: 'medium', repeat: true, suspicious: false },
+  { title: 'Подозрительная серия регистраций', type: 'registration', volume: 'high', failures: 'high', repeat: true, suspicious: true },
+  { title: 'Подозрительная серия веб-запросов', type: 'web', volume: 'high', failures: 'low', repeat: true, suspicious: true },
+  { title: 'Необычная серия с ошибками', type: 'registration', volume: 'medium', failures: 'medium', repeat: true, suspicious: true },
+  { title: 'Краткий аномальный всплеск', type: 'web', volume: 'high', failures: 'medium', repeat: false, suspicious: true },
+  { title: 'Необычное событие со слабыми сигналами', type: 'web', volume: 'low', failures: 'low', repeat: false, suspicious: true },
+];
+
+const SCENARIOS = Object.freeze([
+  { id: 'baseline', name: 'Обычный пик пользователей', description: 'Контрольный набор. Среди обычных событий есть пики посещаемости и серии приглашений.', counts: [32, 32, 5, 5, 3, 2, 1, 8, 7, 2, 1, 2] },
+  { id: 'bots', name: 'Массовые бот-регистрации', description: 'Чаще встречаются размеченные подозрительные серии регистраций.', counts: [19, 22, 10, 8, 6, 2, 3, 20, 3, 4, 1, 2] },
+  { id: 'burst', name: 'Короткий всплеск L7-нагрузки', description: 'Среди подозрительных больше кратких всплесков без повторяемости.', counts: [25, 23, 6, 3, 3, 5, 5, 4, 5, 3, 13, 5] },
+].map(scenario => Object.freeze({ ...scenario, counts: Object.freeze(scenario.counts) })));
+
+function getScenario(id) {
+  const scenario = SCENARIOS.find(item => item.id === id);
+  if (!scenario) throw new RangeError('Неизвестный сценарий');
+
+  const events = [];
+  scenario.counts.forEach((count, index) => {
+    for (let i = 0; i < count; i += 1) {
+      const sequence = String(events.length + 1).padStart(3, '0');
+      const template = templates[index];
+      const registration = template.type === 'registration';
+      events.push({
+        id: 'SC-' + sequence,
+        ...template,
+        method: registration ? 'POST' : 'GET',
+        path: registration ? '/api/register' : '/register',
+      });
+    }
+  });
+  return events;
+}
+
+const CSV_BYTES_LIMIT = 256 * 1024;
+const CSV_ROWS_LIMIT = 2000;
+const fields = ['id', 'method', 'path', 'volume', 'failures', 'repeat', 'label'];
+const httpTypes = new Map([
+  ['POST /api/register', 'registration'],
+  ['POST /register', 'registration'],
+  ['GET /register', 'web'],
+  ['GET /api/register/status', 'web'],
+]);
+const validLevels = new Set(['low', 'medium', 'high']);
+
+function parseCsv(text) {
+  if (new TextEncoder().encode(text).length > CSV_BYTES_LIMIT) {
+    throw new Error('CSV превышает лимит 256 КиБ.');
+  }
+
+  const lines = text.replace(/^\uFEFF/, '').trimEnd().split(/\r?\n/);
+  if (lines.length < 2 || lines.length > CSV_ROWS_LIMIT + 1) {
+    throw new Error('CSV должен содержать от 1 до 2000 событий.');
+  }
+  const separator = lines[0].includes(';') ? ';' : ',';
+  if (lines[0] !== fields.join(separator)) {
+    throw new Error('Заголовок CSV отличается от образца.');
+  }
+
+  const ids = new Set();
+  return lines.slice(1).map((line, index) => {
+    const parts = line.split(separator);
+    const [id, method, path, volume, failures, repeat, label] = parts;
+    const type = httpTypes.get(method + ' ' + path);
+    if (parts.length !== fields.length || !/^SC-[0-9]{3,6}$/.test(id) || ids.has(id) ||
+        !type || !validLevels.has(volume) || !validLevels.has(failures) ||
+        !['0', '1'].includes(repeat) || !['normal', 'suspicious'].includes(label)) {
+      throw new Error('Строка ' + (index + 2) + ' не соответствует формату или содержит повторный ID.');
+    }
+    ids.add(id);
+    return {
+      id, type, method, path, volume, failures,
+      title: type === 'registration' ? 'Запрос регистрации' : 'Запрос к странице регистрации',
+      repeat: repeat === '1',
+      suspicious: label === 'suspicious',
+    };
+  });
+}
+
+function serializeCsv(events) {
+  return [fields.join(','), ...events.map(event =>
+    [event.id, event.method, event.path, event.volume, event.failures, Number(event.repeat),
+      event.suspicious ? 'suspicious' : 'normal'].join(','),
+  )].join('\n') + '\n';
+}
+
+
+const byId = id => document.getElementById(id);
+const scenarioControl = byId('scenario');
+const eventType = byId('type-filter');
+const outcome = byId('outcome-filter');
+const dialog = byId('event-dialog');
+const fileControl = byId('dataset-file');
+const ruleInputs = { A: [], B: [] };
+const pageSize = 8;
+const percentage = new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDigits: 2 });
+const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+const levels = { low: 'Низкий', medium: 'Средний', high: 'Высокий' };
+let result;
+let currentPage = 0;
+let csvDataset;
+let loadSequence = 0;
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function percent(value) {
+  return value === null ? '—' : percentage.format(value);
+}
+
+function deltaPoints(value) {
+  const rounded = Math.round(value * 10000) / 100;
+  if (rounded === 0) return 'Без изменений';
+  const sign = rounded < 0 ? '−' : '+';
+  return sign + number.format(Math.abs(rounded)) + ' п. п.';
+}
+
+function addMetric({ title, note, a, b, unit, better }) {
+  const card = element('article', 'metric-card');
+  const header = element('div', 'metric-header');
+  const difference = a === null || b === null ? null : b - a;
+  header.append(element('h3', '', title));
+  if (difference !== null) {
+    const state = difference === 0 ? 'neutral' : Math.sign(difference) === better ? 'good' : 'caution';
+    const value = unit === 'rate' ? deltaPoints(difference) : difference === 0 ? 'Без изменений' :
+      (difference < 0 ? '−' : '+') + Math.abs(difference) + ' событий';
+    header.append(element('span', 'delta ' + state, value));
+  }
+  const values = element('div', 'metric-values');
+  for (const [policy, value] of [['A', a], ['B', b]]) {
+    if (policy === 'B') values.append(element('span', 'value-arrow', '→'));
+    const group = element('div', 'metric-number');
+    group.append(element('span', 'value-policy policy-' + policy.toLowerCase(), policy));
+    group.append(element('strong', '', unit === 'rate' ? percent(value) : value));
+    values.append(group);
+  }
+  card.append(header, values, element('p', '', note));
+  byId('metrics').append(card);
+}
+
+function renderMetrics(scenario) {
+  const { A, B, rows } = result;
+  byId('sample-count').textContent = scenario.name + ' · ' + rows.length + ' событий';
+  byId('metrics').replaceChildren();
+  const target = meetsTarget(result);
+  const targetState = byId('target-state');
+  targetState.className = 'target-state ' + (target === true ? 'good' : target === false ? 'caution' : 'neutral');
+  targetState.textContent = target === true ?
+    'Критерий выполнен. Ложных блокировок меньше, выявление сохранилось или выросло.' :
+    target === false ? 'Критерий не выполнен. Для принятия B нужно снизить ложные блокировки и сохранить выявление.' :
+      'Для оценки критерия нужны обычные и подозрительные события.';
+  addMetric({
+    title: 'Ложные блокировки', note: 'Доля от всех обычных событий',
+    a: A.falsePositiveRate, b: B.falsePositiveRate, unit: 'rate', better: -1,
+  });
+  addMetric({
+    title: 'Выявленные подозрительные', note: 'Доля от всех подозрительных событий',
+    a: A.recall, b: B.recall, unit: 'rate', better: 1,
+  });
+  addMetric({
+    title: 'Пропущенные аномалии', note: 'Подозрительные события, которые пропустили',
+    a: A.fn, b: B.fn, unit: 'count', better: -1,
+  });
+
+  const labels = [
+    ['tp', 'Выявлено подозрительных'], ['fp', 'Заблокировано обычных'],
+    ['tn', 'Пропущено обычных'], ['fn', 'Пропущено подозрительных'],
+  ];
+  const grid = byId('result-grid');
+  grid.replaceChildren();
+  for (const policy of ['A', 'B']) {
+    const card = element('article', 'result-policy');
+    const badge = element('span', 'rule-mark policy-' + policy.toLowerCase(), policy);
+    const heading = element('h4', 'result-heading');
+    heading.append(badge, element('span', '', 'Набор ' + policy));
+    card.append(heading);
+    for (const [key, label] of labels) {
+      const metric = element('div', 'count-row');
+      const bar = element('meter', 'meter ' + key);
+      bar.min = 0;
+      bar.max = rows.length;
+      bar.value = result[policy][key];
+      bar.setAttribute('aria-label', label);
+      metric.append(element('span', '', label), element('strong', '', result[policy][key]), bar);
+      card.append(metric);
+    }
+    grid.append(card);
+  }
+}
+
+function badge(text, tone) {
+  return element('span', 'badge ' + tone, text);
+}
+
+function typeLabel(type) {
+  return type === 'registration' ? 'Регистрация' : 'Веб-запрос';
+}
+
+function decisionBadge(decision) {
+  return decision.blocked ? badge('Блок', 'block') : badge('Пропуск', 'pass');
+}
+
+function showDetail(row) {
+  byId('detail-id').textContent = row.id + ' · ' + typeLabel(row.type);
+  byId('detail-title').textContent = row.title;
+  const wrapper = byId('detail-content');
+  wrapper.replaceChildren();
+  const truth = element('p', 'truth');
+  truth.append('Эталонная метка ', row.suspicious ? badge('Подозрительное', 'block') : badge('Обычное', 'pass'));
+  wrapper.append(truth);
+  const signals = element('dl', 'signals');
+  for (const [key, value] of [['HTTP-запрос', row.method + ' ' + row.path], ['Объём', levels[row.volume]], ['Ошибки', levels[row.failures]], ['Повторяемость', row.repeat ? 'Есть' : 'Нет']]) {
+    const box = element('div', '');
+    box.append(element('dt', '', key), element('dd', '', value));
+    signals.append(box);
+  }
+  wrapper.append(signals);
+  const decisions = element('div', 'detail-decisions');
+  for (const policy of ['A', 'B']) {
+    const decision = row.decisions[policy];
+    const card = element('article', '');
+    const header = element('h3', '');
+    header.append(element('span', 'rule-mark policy-' + policy.toLowerCase(), policy), decisionBadge(decision));
+    const assessment = decision.blocked === row.suspicious ? 'Верное решение' :
+      row.suspicious ? 'Пропущенная аномалия' : 'Ложная блокировка';
+    card.append(header, element('strong', '', assessment),
+      element('p', '', decision.reasons.join(' · ') || 'Условия блокировки не сработали.'));
+    decisions.append(card);
+  }
+  wrapper.append(decisions);
+  dialog.showModal();
+}
+
+function visibleRows() {
+  return result.rows.filter(row => {
+    if (eventType.value !== 'all' && row.type !== eventType.value) return false;
+    const a = row.decisions.A.blocked;
+    const b = row.decisions.B.blocked;
+    switch (outcome.value) {
+      case 'different': return a !== b;
+      case 'improved': return !row.suspicious && a && !b;
+      case 'b-error': return b !== row.suspicious;
+      default: return true;
+    }
+  });
+}
+
+function renderTable() {
+  const body = byId('event-rows');
+  const found = visibleRows();
+  const offset = currentPage * pageSize;
+  body.replaceChildren();
+  byId('event-count').textContent = found.length + ' из ' + result.rows.length;
+  for (const row of found.slice(offset, offset + pageSize)) {
+    const tr = element('tr', '');
+    const cell = element('td', '');
+    const button = element('button', 'event-button', row.title);
+    button.type = 'button';
+    button.append(element('span', '', row.id));
+    button.addEventListener('click', () => showDetail(row));
+    cell.append(button);
+    const type = element('td', '', typeLabel(row.type));
+    type.append(element('small', 'http-operation', row.method + ' ' + row.path));
+    const truth = element('td', '');
+    truth.append(row.suspicious ? badge('Подозрительное', 'block') : badge('Обычное', 'neutral'));
+    const a = element('td', '');
+    a.append(decisionBadge(row.decisions.A));
+    const b = element('td', '');
+    b.append(decisionBadge(row.decisions.B));
+    tr.append(cell, type, truth, a, b);
+    body.append(tr);
+  }
+  if (found.length === 0) {
+    const row = element('tr', '');
+    const cell = element('td', 'empty-table', 'По этим фильтрам совпадений нет.');
+    cell.colSpan = 5;
+    row.append(cell);
+    body.append(row);
+  }
+  byId('page-summary').textContent = found.length === 0 ? '0 событий' :
+    (offset + 1) + '–' + Math.min(offset + pageSize, found.length) + ' из ' + found.length;
+  byId('prev').disabled = currentPage === 0;
+  byId('next').disabled = offset + pageSize >= found.length;
+}
+
+function run() {
+  const scenario = activeScenario();
+  const events = scenario.id === 'csv' ? csvDataset : getScenario(scenario.id);
+  const rules = Object.fromEntries(Object.entries(ruleInputs).map(([policy, inputs]) =>
+    [policy, inputs.filter(input => input.checked).map(input => input.value)],
+  ));
+  result = compare(events, rules);
+  currentPage = 0;
+  eventType.value = 'all';
+  outcome.value = 'all';
+  renderMetrics(scenario);
+  renderTable();
+  byId('status').textContent = 'Расчёт завершён. Сценарий «' + scenario.name + '».';
+}
+
+for (const scenario of SCENARIOS) {
+  const option = element('option', '', scenario.name);
+  option.value = scenario.id;
+  scenarioControl.append(option);
+}
+
+function activeScenario() {
+  return scenarioControl.value === 'csv' ?
+    { id: 'csv', name: 'Загруженный CSV', description: 'Расчёт по загруженным учебным HTTP-запросам.' } :
+    SCENARIOS.find(item => item.id === scenarioControl.value);
+}
+
+function describeScenario() {
+  const scenario = activeScenario();
+  byId('scenario-description').textContent = scenario.description;
+  const example = scenario.id === 'csv' ? SCENARIOS[0] : scenario;
+  const download = byId('download-scenario');
+  download.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(serializeCsv(getScenario(example.id)));
+  download.download = 'shieldcheck-' + example.id + '.csv';
+}
+
+function resetRules() {
+  for (const [policy, inputs] of Object.entries(ruleInputs)) {
+    for (const input of inputs) input.checked = DEFAULT_RULES[policy].includes(input.value);
+  }
+}
+
+for (const policy of ['A', 'B']) {
+  const fieldset = element('fieldset', '');
+  fieldset.append(element('legend', '', 'Набор ' + policy));
+  for (const [rule, label] of Object.entries(RULE_LABELS)) {
+    const choice = element('label', '');
+    const input = element('input', '');
+    input.type = 'checkbox';
+    input.value = rule;
+    choice.append(input, element('span', '', label));
+    fieldset.append(choice);
+    ruleInputs[policy].push(input);
+  }
+  byId('rule-settings').append(fieldset);
+}
+resetRules();
+byId('reset-rules').addEventListener('click', resetRules);
+scenarioControl.addEventListener('change', () => {
+  loadSequence += 1;
+  describeScenario();
+  byId('file-result').classList.remove('file-error');
+  byId('file-result').textContent = scenarioControl.value === 'csv' ?
+    'CSV загружен. Строк: ' + csvDataset.length + '.' : 'Выбран встроенный сценарий.';
+});
+fileControl.addEventListener('change', async () => {
+  const file = fileControl.files[0];
+  if (!file) return;
+  fileControl.value = '';
+  const sequence = ++loadSequence;
+  const fileResult = byId('file-result');
+  fileResult.textContent = 'Проверяем формат CSV…';
+  fileResult.classList.remove('file-error');
+  try {
+    if (file.size > CSV_BYTES_LIMIT) throw new Error('CSV превышает лимит 256 КиБ.');
+    const events = parseCsv(await file.text());
+    if (sequence !== loadSequence) return;
+    if (!csvDataset) {
+      const option = element('option', '', 'Загруженный CSV');
+      option.value = 'csv';
+      scenarioControl.append(option);
+    }
+    csvDataset = events;
+    scenarioControl.value = 'csv';
+    describeScenario();
+    fileResult.textContent = 'CSV загружен. Строк: ' + events.length + '. Нажмите «Сравнить правила».';
+  } catch (error) {
+    if (sequence !== loadSequence) return;
+    fileResult.textContent = error.message;
+    fileResult.classList.add('file-error');
+  }
+});
+byId('run').addEventListener('click', run);
+byId('close-dialog').addEventListener('click', () => dialog.close());
+for (const control of [eventType, outcome]) {
+  control.addEventListener('change', () => {
+    currentPage = 0;
+    renderTable();
+  });
+}
+byId('prev').addEventListener('click', () => { currentPage -= 1; renderTable(); });
+byId('next').addEventListener('click', () => { currentPage += 1; renderTable(); });
+for (const link of document.querySelectorAll('aside nav a')) {
+  link.addEventListener('click', () => {
+    document.querySelector('aside nav .active').classList.remove('active');
+    link.classList.add('active');
+  });
+}
+describeScenario();
+run();
+</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К основному содержимому</a>
+  <aside class="sidebar" aria-label="Навигация ShieldCheck">
+    <a class="brand" href="#main">
+      <span class="brand-icon" aria-hidden="true">✓</span>
+      <span>ShieldCheck<small>Стенд проверки правил</small></span>
+    </a>
+    <nav>
+      <a class="active" href="#comparison"><span aria-hidden="true">▤</span>Сравнение</a>
+      <a href="#events"><span aria-hidden="true">≡</span>Журнал событий</a>
+      <a href="#method"><span aria-hidden="true">◇</span>Методика</a>
+    </nav>
+    <div class="sidebar-foot"><i aria-hidden="true"></i> Синтетические данные <small>Учебный проект · KIB-59</small></div>
+  </aside>
+  <main id="main">
+    <header class="topbar">
+      <span>Защитные правила / Сравнение</span>
+      <span class="offline"><i aria-hidden="true"></i> Локальное моделирование</span>
+    </header>
+    <div class="content">
+      <section class="hero" id="comparison" aria-labelledby="title">
+        <div class="hero-content">
+          <p class="eyebrow"><span aria-hidden="true"></span> ПРОВЕРКА ПЕРЕД ВНЕДРЕНИЕМ</p>
+          <h1 id="title">Сравнение защитных<br class="hero-break"> правил</h1>
+          <p class="hero-description">Загрузите синтетические HTTP-запросы к регистрации SaaS. Сравните два набора правил по ложным блокировкам и выявленным подозрительным запросам.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+          <span class="orbit-dot"></span><span class="orbit-dot second"></span>
+          <div class="graphic-badge a">A</div><div class="graphic-badge b">B</div>
+          <div class="graphic-shield"><span>✓</span></div>
+        </div>
+      </section>
+
+      <section class="run-panel" aria-label="Параметры сравнения">
+        <div class="scenario">
+          <label for="scenario">Тестовый сценарий</label>
+          <select id="scenario"></select>
+        </div>
+        <p id="scenario-description"></p>
+        <button class="primary" id="run" type="button"><span aria-hidden="true">▶</span> Сравнить правила</button>
+      </section>
+
+      <div class="input-grid">
+        <section class="input-card" aria-labelledby="data-heading">
+          <h2 id="data-heading">Синтетический CSV</h2>
+          <p>Размеченные HTTP-запросы к регистрации. До 2 000 строк.</p>
+          <div class="file-actions">
+            <label class="file-button" for="dataset-file">Загрузить CSV
+              <input type="file" id="dataset-file" accept=".csv,text/csv" aria-describedby="file-result">
+            </label>
+            <a class="download-link" id="download-scenario" download>Скачать образец</a>
+          </div>
+          <p id="file-result" role="status">Готовый сценарий можно выбрать выше.</p>
+        </section>
+        <section class="input-card" aria-labelledby="settings-heading">
+          <div class="settings-heading">
+            <h2 id="settings-heading">Настройка правил</h2>
+            <button id="reset-rules" class="text-button" type="button">Сбросить</button>
+          </div>
+          <p>Событие блокируется, если сработало хотя бы одно выбранное условие.</p>
+          <div id="rule-settings" class="rule-settings"></div>
+        </section>
+      </div>
+
+      <noscript>Для сравнения включите JavaScript в браузере.</noscript>
+      <p class="sr-only" id="status" role="status"></p>
+      <section aria-labelledby="results-title">
+        <div class="section-heading"><h2 id="results-title">Результат сравнения</h2><span class="sample-count" id="sample-count"></span></div>
+        <p class="target-state" id="target-state"></p>
+        <div class="metrics" id="metrics"></div>
+        <div class="comparison-card">
+          <div>
+            <h3>Что произошло с событиями</h3>
+            <p>Показатели рассчитаны на одном и том же тестовом наборе.</p>
+          </div>
+          <div class="result-grid" id="result-grid"></div>
+        </div>
+      </section>
+
+      <section class="events" id="events" aria-labelledby="events-title">
+        <div class="section-heading"><h2 id="events-title">Журнал событий</h2><span class="sample-count" id="event-count" aria-live="polite"></span></div>
+        <div class="table-card">
+          <div class="filters">
+            <label for="type-filter">Тип события
+              <select id="type-filter"><option value="all">Все типы</option><option value="registration">Регистрации</option><option value="web">Веб-запросы</option></select>
+            </label>
+            <label for="outcome-filter">Решения
+              <select id="outcome-filter"><option value="all">Все решения</option><option value="different">Разные решения</option><option value="improved">B исправил ложную блокировку</option><option value="b-error">Ошибки набора B</option></select>
+            </label>
+          </div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Результаты по событиям">
+            <table>
+              <thead><tr><th scope="col">Событие</th><th scope="col">Тип</th><th scope="col">Эталон</th><th scope="col">Набор A</th><th scope="col">Набор B</th></tr></thead>
+              <tbody id="event-rows"></tbody>
+            </table>
+          </div>
+          <div class="table-footer"><span id="page-summary"></span><div><button id="prev" type="button" aria-label="Предыдущая страница">←</button><button id="next" type="button" aria-label="Следующая страница">→</button></div></div>
+        </div>
+      </section>
+
+      <section class="method" id="method" aria-labelledby="method-title">
+        <div class="section-heading"><h2 id="method-title">Методика</h2></div>
+        <div class="method-grid">
+          <article><span class="rule-mark policy-a">A</span><h3>Набор A по умолчанию</h3><p>Реагирует на высокий объём или большое число ошибок по отдельности.</p></article>
+          <article><span class="rule-mark policy-b">B</span><h3>Набор B по умолчанию</h3><p>Учитывает повторяемость и отдельно проверяет ошибки регистрации.</p></article>
+          <article><span class="rule-mark formula">%</span><h3>Оценка качества</h3><p>Доля ложных блокировок считается среди обычных событий. Доля выявленных считается среди подозрительных. Эталон используется только для проверки решений.</p></article>
+        </div>
+        <p class="method-note">Контрольный набор — «Обычный пик пользователей». Выводы относятся к выбранным данным. Приложение считает решения локально на синтетических признаках.</p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="event-dialog" aria-labelledby="detail-title">
+    <div class="detail-head">
+      <div><p id="detail-id" class="eyebrow"></p><h2 id="detail-title"></h2></div>
+      <button id="close-dialog" type="button" aria-label="Закрыть разбор">×</button>
+    </div>
+    <div id="detail-content"></div>
+  </dialog>
+</body>
+</html>
